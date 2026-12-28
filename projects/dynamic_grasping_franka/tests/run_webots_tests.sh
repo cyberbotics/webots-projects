@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs the example in real Webots R2025a (no clicking needed):
+# Runs the example in real Webots R2027a (no clicking needed):
 #   1. every preset scenario      (--launch / --exit-on-result)
 #   2. the full feature tour      (--script=webots_scripts/full_tour.json)
 #   3. the lesson window          (headless Chrome, webots_gui_check.py)

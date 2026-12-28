@@ -71,7 +71,7 @@ Seeding from the current pose and trying both orientations made the result repea
 **[teaching] Camera perception.** The MuJoCo project read the ball state directly. Here a 320×240
 camera 2.5 m above the floor (mounted in `Panda`'s `baseSlot`) finds the ball by colour
 segmentation, blob analysis (size and shape) and pinhole back-projection. Per-frame error against
-the simulator's truth is 1–4 mm. The robot plans only from what it perceived: the simulator's truth
+the simulator's truth is typically 1–4 mm. The robot plans only from what it perceived: the simulator's truth
 is used only to judge the result ("was it caught?") and to show the camera error in the window.
 
 Things testing taught us, and which are worth knowing when porting a perception pipeline:
@@ -90,6 +90,15 @@ Things testing taught us, and which are worth knowing when porting a perception 
 - **[teaching] Occlusion.** Within about 25 cm of the gripper, the hand and its shadow distort the
   ball's blob (centroid errors up to 14 mm), so tracking stops there and the last estimate is
   extrapolated.
+- **[engine] Colour thresholds depend on the lighting.** Webots R2027a applies a light's intensity
+  once to surface colours instead of twice
+  ([cyberbotics/webots#7036](https://github.com/cyberbotics/webots/pull/7036)). The scene became
+  darker, the ball's shaded edge no longer counted as orange, and the camera missed the ball. Fix in
+  the world file: `luminosity 3` on `TexturedBackgroundLight` restores the earlier brightness, and
+  the ball's `roughness` is 0.7 so that its highlight does not wash out the orange.
+- **[teaching] Watch out for the sensor's own shadow.** The ceiling camera's housing cast a shadow on
+  the floor, and a ball launched from inside it was recognised in only 4 of 11 frames: a poor
+  velocity estimate and a missed catch. The housing now has `castShadows FALSE`.
 - **[engine] `Supervisor.getFromDevice()` in Python expects the device's internal tag**
   (`camera._tag`), not the device object.
 
@@ -106,9 +115,9 @@ can find the slip threshold themselves.
 
 ---
 
-## Status: tested in Webots R2025a
+## Status: tested in Webots R2027a
 
-All results below come from Webots R2025a on Ubuntu 22.04 (`basicTimeStep 4`), run with
+All results below come from Webots R2027a on Ubuntu 22.04 (`basicTimeStep 4`), run with
 `tests/run_webots_tests.sh` and the scripts it uses.
 
 **Preset scenarios, camera perception (the default):**
@@ -116,16 +125,17 @@ All results below come from Webots R2025a on Ubuntu 22.04 (`basicTimeStep 4`), r
 | Scenario | Ball | Result | Correction before descending |
 |---|---|---|---|
 | Still ball | (0.55, 0.10), 0 m/s | caught and lifted | – |
-| Gentle roll | (0.50, −0.80), 0.2 m/s, 90° | caught and lifted | 7 mm |
-| Original MuJoCo scene | (0.50, −0.80), 0.4 m/s, 90° | caught and lifted | 9 mm |
-| Diagonal crossing | (0.80, −0.60), 0.3 m/s, 130° | caught and lifted | 4 mm |
-| Coming towards the robot | (1.20, 0.25), 0.3 m/s, 180° | caught and lifted | 1 mm |
-| Fast pass | (0.45, −1.00), 0.6 m/s, 90° | caught and lifted | 7 mm |
+| Gentle roll | (0.50, −0.80), 0.2 m/s, 90° | caught and lifted | 2 mm |
+| Original MuJoCo scene | (0.50, −0.80), 0.4 m/s, 90° | caught and lifted | 7 mm |
+| Diagonal crossing | (0.80, −0.60), 0.3 m/s, 130° | caught and lifted | 6 mm |
+| Coming towards the robot | (1.20, 0.25), 0.3 m/s, 180° | caught and lifted | 12 mm |
+| Fast pass | (0.45, −1.00), 0.6 m/s, 90° | caught and lifted | 19 mm |
 | Out of reach | (1.40, −1.00), 0.3 m/s, 90° | "no feasible intercept", as intended | – |
 
 The same seven with **simulator perception** give the same results. **12 random launches** with the
 camera (start 0.9–1.3 m from the robot, speed 0.15–0.55 m/s, aimed through the reachable area): 12
-caught. Camera position error per frame: 1–4 mm; at rest in the Camera tab: 0.9 mm.
+caught. Camera position error per frame: typically 1–4 mm, up to about 7 mm far from the image
+centre; at rest in the Camera tab: 0.8 mm.
 
 **Grip force vs friction** (still ball): 0.2 N slips during the lift, 1 N holds, consistent with
 N_min = m·g / (2μ) = 0.33 N. The friction values carried over from MuJoCo (μ = 1.5) needed no
@@ -168,11 +178,8 @@ messages, and the state machine against a kinematic stand-in for Webots whose ca
 **[engine] Assets are referenced by versioned URL.** The Ubuntu Webots package downloads PROTO files
 and meshes on demand, so the world references every external PROTO with a versioned
 `https://raw.githubusercontent.com/cyberbotics/webots/<ref>/...` URL; the `webots://` form only works
-if the PROTO files are installed locally. R2025a does not include the Panda fixes, so `Panda.proto`
-and `PandaHand.proto` are pinned to the commit that merged
-[#7079](https://github.com/cyberbotics/webots/pull/7079) (Webots treats any ref of the official
-repository as an official asset, so the meshes inside `Panda.proto` resolve at the same commit).
-Once Webots R2026a is released, that commit becomes `R2026a`.
+if the PROTO files are installed locally. All of them use `R2027a`, the first release that includes
+the Panda fixes of section 1, so the example needs Webots R2027a or later.
 Webots caches the downloaded files, so after the first run the example also works offline. On a
 slow connection the first download can fail ("Connection closed"); reloading the world retries it.
 
