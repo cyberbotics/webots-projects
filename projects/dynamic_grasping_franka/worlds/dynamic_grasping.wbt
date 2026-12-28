@@ -1,10 +1,10 @@
-#VRML_SIM R2025a utf8
+#VRML_SIM R2027a utf8
 
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/91de65d9a99734e471d250c1268948b480652c5e/projects/robots/franka_emika/panda/protos/Panda.proto"
-EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/91de65d9a99734e471d250c1268948b480652c5e/projects/robots/franka_emika/panda/protos/PandaHand.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/robots/franka_emika/panda/protos/Panda.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/robots/franka_emika/panda/protos/PandaHand.proto"
 
 WorldInfo {
   info [
@@ -46,7 +46,10 @@ TexturedBackground {
   texture "noon_cloudy_countryside"
 }
 TexturedBackgroundLight {
+  # Webots R2027a applies the light intensity once instead of twice, which made
+  # the ball too dark for the camera; 3 restores the brightness of R2025a.
   texture "noon_cloudy_countryside"
+  luminosity 3
 }
 Floor {
   size 6 6
@@ -130,6 +133,7 @@ Panda {
               geometry Box {
                 size 0.1 0.08 0.06
               }
+              castShadows FALSE
             }
           ]
         }
@@ -143,7 +147,7 @@ DEF BALL Solid {
     Shape {
       appearance PBRAppearance {
         baseColor 1 0.45 0.05
-        roughness 0.4
+        roughness 0.7
         metalness 0
       }
       geometry DEF BALL_GEOMETRY Sphere {

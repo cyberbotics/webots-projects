@@ -3,7 +3,7 @@
 //   window → controller : {cmd: "launch" | "reset" | "next" | "teach" | ...}
 //   controller → window : {type: "hello" | "phase" | "plan" | "telemetry" | "ik" | "log"}
 
-import RobotWindow from 'https://cyberbotics.com/wwi/R2025a/RobotWindow.js';
+import RobotWindow from 'https://cyberbotics.com/wwi/R2027a/RobotWindow.js';
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  Scenarios

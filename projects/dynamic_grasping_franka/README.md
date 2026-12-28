@@ -45,7 +45,7 @@ comparisons. The goal is to see each idea working inside a complete system.
 
 ## Running it
 
-**Requirements:** [Webots R2025a](https://cyberbotics.com/) and Python 3 with NumPy
+**Requirements:** [Webots R2027a](https://cyberbotics.com/) and Python 3 with NumPy
 (`pip install -r requirements.txt`). Nothing else: no Pinocchio, no solvers, no compiled code.
 The first run downloads the official Webots Panda model and its meshes (about 11 MB); Webots keeps
 them in its cache.
